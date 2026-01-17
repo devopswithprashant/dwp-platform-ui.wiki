@@ -76,47 +76,20 @@ That's how the changes has been pushed to the production env with almost negligi
 
 
 ## AWS Infrastructure Architecture
-### Production High level overview
-![Screenshot_2025-09-19_at_00.43.32](uploads/22d6928a951e53139aee378144b038fe/Screenshot_2025-09-19_at_00.43.32.png)
 
-### Production Low level overview
-![Screenshot_2025-10-07_at_21.52.53](uploads/bbab5185e98db1658014dbc7c6bacee2/Screenshot_2025-10-07_at_21.52.53.png)
-
-### Non-Production High level overview
-![Screenshot_2025-09-19_at_00.49.00](uploads/f829fbb3846f90f4107b2722a3f529ac/Screenshot_2025-09-19_at_00.49.00.png)
-
-### Non-Production Low level overview
-![Screenshot_2025-10-07_at_21.50.00](uploads/b0137d2123f81d44cf86c30ec30127de/Screenshot_2025-10-07_at_21.50.00.png)
-
+![architecture](https://dwp-public-images.s3.us-east-1.amazonaws.com/wiki/dwp-blog-service/aws-architecture-diagram.png)
 
 
 ## Key concepts
-
-1. Release/protected branch gating: Only pipeline runs triggered by a main (protected) branch can able to create released git Tag, and only git tag pipeline may deploy to prod. Non-prod deployments run can achievable from non-protected branches or from git tag too.
-1. Nonprod layout (single EC2): multiple envs on same host, separated by directories (e.g. /opt/apps/ui/dev   /opt/apps/ui/qa, /opt/apps/ui/stage). Nginx reverse proxy does the rest to serve the target env directory. If we visit dev.devopswithprashant.com then dev directory files will be served, If we visit qa.devopswithprashant.com then qa directory files will be served and similarly for stage env
-1. Prod layout: Isolated EC2 in separate VPC; only release artifact deployed to prod /opt/apps/backend/prod nd served by Nginx on standard ports.
-
+1. Release/protected branch gating: Only pipeline runs triggered by a main (protected) branch may deploy to prod. Non-prod deployments run can achievable from non-protected branches too.
+1. Nonprod layout (single EKS cluster): multiple env on same eks cluster, separated by kubernetes deployment & service workload (e.g. deploymentDEV → serviceDEV , deploymentQA → serviceQA, deploymentSTAGE → serviceSTAGE ).
+1. Prod layout: Isolated EKS cluster in separate VPC; only release artifact deployed to prod env.
 
 
-### Rollback strategy
-1. Keep previous zip releases in releases/backup. Rollback: replace current with desired backup release and reload Nginx.
-
-### Security & networking
-1. Nonprod – host exposed only to internal network, accessible by CI runner & dev team.
-1. Prod – hosted in separate VPC with restricted ingress (only necessary ports) and hardened security groups and post 80 (http) & 443 (https) is allowed for everyone.
 
 ### Improvements roadmap (DevOps)
-1. Move static site into Docker image with Nginx for consistent CI artifacts → ECR + ECS to enable blue/green deployments.
-1. Use signed artifacts in an artifact repo; enable immutable releases.
-1. Automate cache invalidation and CDN in front of Nginx if global delivery required.
-
-
-
-## More Readings & useful links
-
-- [Visit here](https://gitlab.com/my-first-group5031428/blog-frontend) for project codebase repository
-- [Visit here](https://gitlab.com/my-first-group5031428/blog-frontend/-/blob/main/README.md) for application documentation
-- [Visit here](https://gitlab.com/my-first-group5031428/blog-frontend/-/pipelines) for project pipeline dashboard
+1. Rollback strategy 
+1. Enable logging in application & implement infra monitoring.
 
 
 
